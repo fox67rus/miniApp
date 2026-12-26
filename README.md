@@ -2,7 +2,7 @@
 
 Telegram Mini App: калькулятор услуг и кабинет заявок.
 
-Этот репозиторий содержит каркас Этапа 1: правила Cursor, Docker Compose (`postgres`, `api`, `bot`, `caddy`), модели PostgreSQL, миграции Alembic, идемпотентный seed каталога, `GET /health` и публичный `GET /api/calculator/config`.
+Этот репозиторий содержит каркас Mini App: Docker Compose (`postgres`, `api`, `bot`, `caddy`), модели PostgreSQL, миграции Alembic, идемпотентный seed каталога, проверку `initData`, API заявок, бота `aiogram 3` и уведомления.
 
 Полный деплой на VPS с HTTPS через Caddy и Let's Encrypt относится к Этапу 5. На Этапе 1 Caddy работает как локальный HTTP-прокси без сертификата.
 
@@ -58,12 +58,15 @@ ruff check . && ruff format --check .
 
 Имена перечислены в `.env.example`: `BOT_TOKEN`, `ADMIN_TELEGRAM_IDS`, `WEBAPP_URL`, `INIT_DATA_MAX_AGE_SECONDS`, `DATABASE_URL`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `APP_HOST`, `APP_PORT`, `DOMAIN`, `LOG_LEVEL`.
 
-Секреты храните только в локальном `.env`. Файл `.env` в git не коммитится.
+Для бота и уведомлений задайте в локальном `.env`:
 
-## Что ещё не входит в Этап 1
+- `BOT_TOKEN` — токен бота из BotFather;
+- `WEBAPP_URL` — HTTPS URL Mini App;
+- `ADMIN_TELEGRAM_IDS` — один или несколько Telegram ID администраторов через запятую.
 
-- проверка `X-Telegram-Init-Data` и роли;
-- API заявок;
-- бот `aiogram 3` и уведомления;
+Секреты храните только в локальном `.env`. Файл `.env` в git не коммитится. Контейнер `bot` запускает long polling. Контейнер `api` отправляет уведомления только HTTP-вызовом Bot API.
+
+## Что ещё не входит в текущий этап
+
 - фронт Mini App;
 - боевой HTTPS на VPS.
