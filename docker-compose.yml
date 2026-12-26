@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-miniapp}
+      POSTGRES_USER: ${POSTGRES_USER:-miniapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:-replace-with-bot-token}
+      ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-replace-with-admin-telegram-ids}
+      WEBAPP_URL: ${WEBAPP_URL:-https://replace-with-domain.example}
+      INIT_DATA_MAX_AGE_SECONDS: ${INIT_DATA_MAX_AGE_SECONDS:-3600}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-miniapp}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-miniapp}
+      POSTGRES_DB: ${POSTGRES_DB:-miniapp}
+      POSTGRES_USER: ${POSTGRES_USER:-miniapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_PORT: ${APP_PORT:-8000}
+      DOMAIN: ${DOMAIN:-localhost}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  bot:
+    build: .
+    command: ["python", "-m", "app.bot.main"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:-replace-with-bot-token}
+      ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-replace-with-admin-telegram-ids}
+      WEBAPP_URL: ${WEBAPP_URL:-https://replace-with-domain.example}
+      INIT_DATA_MAX_AGE_SECONDS: ${INIT_DATA_MAX_AGE_SECONDS:-3600}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-miniapp}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-miniapp}
+      POSTGRES_DB: ${POSTGRES_DB:-miniapp}
+      POSTGRES_USER: ${POSTGRES_USER:-miniapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      APP_HOST: ${APP_HOST:-0.0.0.0}
+      APP_PORT: ${APP_PORT:-8000}
+      DOMAIN: ${DOMAIN:-localhost}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
