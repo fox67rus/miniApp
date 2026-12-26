@@ -30,6 +30,7 @@ htmlcov/
 logs/
 
 # IDE / OS
+.cursor/
 .idea/
 .vscode/
 .DS_Store
