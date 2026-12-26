@@ -1,11 +1,13 @@
-"""FastAPI application: health check and calculator catalog."""
+"""FastAPI application: health check, calculator catalog, and Mini App static files."""
 
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.api.routes.admin import router as admin_router
@@ -19,6 +21,7 @@ from app.db.base import dispose_engine, get_session_factory
 settings = get_settings()
 logging.basicConfig(level=settings.log_level)
 logger = logging.getLogger(__name__)
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
 @asynccontextmanager
@@ -33,6 +36,13 @@ app.include_router(calculator_router)
 app.include_router(me_router)
 app.include_router(requests_router)
 app.include_router(admin_router)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/")
+async def mini_app_index() -> FileResponse:
+    """Serve the Mini App HTML shell."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health", response_model=HealthResponse)

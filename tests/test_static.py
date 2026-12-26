@@ -1,0 +1,24 @@
+"""Mini App shell and static asset tests."""
+
+import pytest
+from httpx import AsyncClient
+
+
+@pytest.mark.asyncio
+async def test_index_serves_mini_app_shell(api_client: AsyncClient) -> None:
+    response = await api_client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    body = response.text
+    assert "https://telegram.org/js/telegram-web-app.js" in body
+    assert "/static/js/app.js" in body
+    assert "Все заявки" in body
+    assert "Павлов" not in body
+    assert "Елен" not in body
+
+
+@pytest.mark.asyncio
+async def test_static_theme_css_is_served(api_client: AsyncClient) -> None:
+    css = await api_client.get("/static/css/styles.css")
+    assert css.status_code == 200
+    assert "--tg-theme-bg-color" in css.text
