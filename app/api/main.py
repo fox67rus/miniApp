@@ -25,7 +25,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     await dispose_engine()
 
 
-app = FastAPI(title="Elena Pavlova Mini App", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Telegram Mini App", version="0.1.0", lifespan=lifespan)
 app.include_router(calculator_router)
 
 

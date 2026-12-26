@@ -1,6 +1,6 @@
 # miniApp
 
-Telegram Mini App Елены Павловой: калькулятор услуг и кабинет заявок.
+Telegram Mini App: калькулятор услуг и кабинет заявок.
 
 Этот репозиторий содержит каркас Этапа 1: правила Cursor, Docker Compose (`postgres`, `api`, `bot`, `caddy`), модели PostgreSQL, миграции Alembic, идемпотентный seed каталога, `GET /health` и публичный `GET /api/calculator/config`.
 
