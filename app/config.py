@@ -37,7 +37,21 @@ class Settings(BaseSettings):
         """Return admin Telegram IDs parsed from a comma-separated string."""
         if not self.admin_telegram_ids.strip():
             return []
-        return [int(item.strip()) for item in self.admin_telegram_ids.split(",") if item.strip()]
+        ids: list[int] = []
+        for item in self.admin_telegram_ids.split(","):
+            value = item.strip()
+            if not value:
+                continue
+            try:
+                ids.append(int(value))
+            except ValueError:
+                continue
+        return ids
+
+    def bot_token_configured(self) -> bool:
+        """Return True when BOT_TOKEN looks usable."""
+        token = self.bot_token.strip()
+        return bool(token) and not token.startswith("replace-")
 
 
 @lru_cache
