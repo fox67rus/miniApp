@@ -1,0 +1,58 @@
+---
+description: Project-specific rules for Elena Pavlova's Telegram Mini App (stack, structure, engineering constraints)
+alwaysApply: true
+---
+
+# Telegram Mini App (Services & Requests): project rules
+
+## Project & Scope
+- **What it is:** Telegram Mini App for a freelance developer: service catalog & estimate calculator, project request submission via `MainButton`, and role-based request cabinet (`client` / `admin`) with Telegram bot notifications.
+- **Spec:** `tz-demo-mini-app.md` (approved Russian spec; all UI copy shown to users is in Russian).
+- **MVP scope:** 5 project types + 7 checkbox options with single-price estimate format («от X ₽») and working-day duration; request submission with auto Telegram contact; client tab «Мои заявки» (`new`, `estimating`, `in_progress`, `done`, `cancelled`); admin tab «Входящие заявки» (status updates inside Mini App); `aiogram 3` notifications to client and admin DM; `ThemeParams`, `MainButton`, `BackButton`; VPS deploy with `Caddy` HTTPS.
+- **Out of scope for now:** payment gateways/invoicing, React/Vue/Vite/Node.js, `Nginx`, `MANAGER_CHAT_ID` group routing, price ranges (`price_min`/`price_max`), UI catalog editor, file attachments, in-app chat, external CRM integrations, broadcasts, exports.
+- **Deliverables:** Docker Compose stack (`postgres`, `api`, `bot`, `caddy`), Alembic migrations, idempotent `seed.py`, `.env.example`, `README.md`, automated `pytest` suite.
+
+## Stack & Commands
+- **Language & runtime:** Python 3.12+ (containerized via Docker / Docker Compose).
+- **Core libraries:** `FastAPI` (`uvicorn`), `aiogram 3` (long polling), `PostgreSQL 16`, `SQLAlchemy 2.0` (async) + `asyncpg`, `Alembic`, `pydantic-settings`, `Caddy`. Frontend: plain HTML + CSS (`--tg-theme-*`) + modular vanilla JS served by `FastAPI` `StaticFiles`.
+- **Dev & quality checks (must pass before a stage is done):**
+  - Tests: `pytest`
+  - Lint / format: `ruff check . && ruff format --check .`
+  - Compose sanity: `docker compose config`
+
+## Structure
+```text
+.
+├── .cursor/rules/
+│   ├── 00-orchestrator-and-git.mdc
+│   └── 10-project.mdc
+├── app/
+│   ├── config.py                  # pydantic-settings from .env
+│   ├── db/                        # base.py, models.py (users, service_types, service_options, requests), seed.py
+│   ├── security/telegram_auth.py  # X-Telegram-Init-Data HMAC-SHA256 validation, require_user, require_admin
+│   ├── services/                  # calculator.py («от X ₽»), notifications.py (aiogram.Bot HTTP send)
+│   ├── api/                       # main.py (/health, StaticFiles), schemas.py, routes/ (me, calculator, requests, admin)
+│   ├── bot/main.py                # aiogram 3 long polling: /start + Menu Button
+│   └── static/                    # index.html, css/styles.css, js/ (app, api, tg, calculator, requests, admin)
+├── alembic/
+├── tests/
+├── Caddyfile
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+## Engineering Rules
+- **Config & secrets:** All config via `pydantic-settings` from `.env`: `BOT_TOKEN`, `WEBAPP_URL`, `DOMAIN`, `DATABASE_URL`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `ADMIN_TELEGRAM_IDS`, `INIT_DATA_MAX_AGE_SECONDS` (default `3600`). Never log secrets or hardcode tokens/IDs.
+- **Auth & roles (`initData`):** Every protected `/api/*` request must pass raw `Telegram.WebApp.initData` in `X-Telegram-Init-Data`. Validate HMAC-SHA256 (`key="WebAppData"`, `msg=BOT_TOKEN`) using `hmac.compare_digest` and reject missing/invalid/expired (`> INIT_DATA_MAX_AGE_SECONDS`) data with `401`. Derive `client`/`admin` role strictly server-side from `telegram_id in ADMIN_TELEGRAM_IDS`. Protect `/api/admin/*` with `require_admin` (`403` for non-admins); isolate `GET /api/requests/{id}` per user (`404` on foreign ID). Never trust `initDataUnsafe`, `telegram_id`, role, or price/days from client payloads.
+- **Data, pricing & notifications:** Use Alembic migrations and timezone-aware UTC timestamps. Store and compute single-figure starting prices (`base_price_rub`, `price_add_rub`, `estimated_price_rub`, rounded to 500 ₽, duration ≥ 2 working days) server-side; never add `price_min`/`price_max`. Send new-request cards to admin DM (`ADMIN_TELEGRAM_IDS`) and status updates to client via `aiogram.Bot` HTTP calls from `api` (no duplicate polling); notification failures must not roll back DB writes (log error only).
+- **Telegram WebApp frontend:** Load `telegram-web-app.js` before app scripts; call `ready()` and `expand()`. Style via `--tg-theme-*` and handle `themeChanged`. Always call `offClick` before rebinding `MainButton`/`BackButton`, use `showProgress`/`hideProgress` on submits, and preserve form input on errors.
+- **Tests:** Mock Telegram Bot API calls in unit tests (no live network/Telegram calls). Must cover `initData` validation (`200`/`401`), role/ownership isolation (`403`/`404`), server-side price calculation («от X ₽»), request creation (`201`), and admin status updates.
+
+## Stage Acceptance Baseline
+Every stage is done only when:
+1. All stage requirements from the plan and `tz-demo-mini-app.md` are met.
+2. New/changed logic is covered by `pytest` with mocked external calls.
+3. `pytest` and `ruff` pass with zero errors.
+4. Changes are split into clean atomic commits on the working branch.
