@@ -8,7 +8,10 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.api.routes.admin import router as admin_router
 from app.api.routes.calculator import router as calculator_router
+from app.api.routes.me import router as me_router
+from app.api.routes.requests import router as requests_router
 from app.api.schemas import HealthErrorResponse, HealthResponse
 from app.config import get_settings
 from app.db.base import dispose_engine, get_session_factory
@@ -27,6 +30,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Telegram Mini App", version="0.1.0", lifespan=lifespan)
 app.include_router(calculator_router)
+app.include_router(me_router)
+app.include_router(requests_router)
+app.include_router(admin_router)
 
 
 @app.get("/health", response_model=HealthResponse)
