@@ -56,10 +56,12 @@ async def seeded_session(db_session: AsyncSession) -> AsyncIterator[AsyncSession
 
 
 @pytest.fixture
-async def api_client() -> AsyncIterator[AsyncClient]:
+async def api_client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
     """HTTP client against the FastAPI app."""
     from app.api.main import app
 
+    await db_session.execute(text("TRUNCATE requests, users RESTART IDENTITY CASCADE"))
+    await db_session.commit()
     await dispose_engine()
     get_settings.cache_clear()
     transport = ASGITransport(app=app)
