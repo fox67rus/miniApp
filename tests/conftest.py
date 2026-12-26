@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import AsyncIterator
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -16,6 +17,7 @@ os.environ.setdefault(
 )
 os.environ.setdefault("BOT_TOKEN", "test-bot-token")
 os.environ.setdefault("ADMIN_TELEGRAM_IDS", "1001")
+os.environ.setdefault("WEBAPP_URL", "https://example.test/miniapp")
 os.environ.setdefault("LOG_LEVEL", "WARNING")
 
 from alembic import command
@@ -36,6 +38,29 @@ def apply_migrations() -> None:
     """Apply Alembic migrations to the test database."""
     get_settings.cache_clear()
     command.upgrade(_alembic_config(), "head")
+
+
+@pytest.fixture(autouse=True)
+def mock_telegram_send(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    """Prevent live Telegram Bot API calls and token validation."""
+    mock = AsyncMock()
+
+    class DummySession:
+        async def close(self) -> None:
+            return None
+
+    class DummyBot:
+        def __init__(self, *args, **kwargs) -> None:
+            self.session = DummySession()
+
+        async def send_message(self, chat_id, text, reply_markup=None, **kwargs):
+            await mock(chat_id, text, reply_markup=reply_markup)
+
+        async def set_chat_menu_button(self, *args, **kwargs):
+            return True
+
+    monkeypatch.setattr("app.services.notifications.Bot", DummyBot)
+    return mock
 
 
 @pytest.fixture

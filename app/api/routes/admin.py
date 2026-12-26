@@ -9,6 +9,7 @@ from app.api.schemas import AdminRequestOut, RequestStatusUpdate
 from app.db.base import get_session
 from app.db.models import Request, RequestStatus
 from app.security.telegram_auth import TelegramUser, require_admin
+from app.services.notifications import notify_status_changed
 
 router = APIRouter(prefix="/api/admin/requests", tags=["admin"])
 
@@ -98,4 +99,5 @@ async def update_request_status(
     await session.commit()
     await session.refresh(request)
     await session.refresh(request.user)
+    await notify_status_changed(request, request.user)
     return _to_admin_out(request)

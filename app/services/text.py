@@ -1,4 +1,4 @@
-"""Text helpers prepared for future Telegram HTML messages."""
+"""Text helpers for Telegram HTML messages."""
 
 from html import escape
 

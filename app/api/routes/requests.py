@@ -10,6 +10,7 @@ from app.db.models import Request, RequestStatus, ServiceOption, ServiceType, Us
 from app.db.users import upsert_user
 from app.security.telegram_auth import TelegramUser, require_user
 from app.services.calculator import compute_estimate
+from app.services.notifications import notify_request_created
 
 router = APIRouter(prefix="/api/requests", tags=["requests"])
 
@@ -91,6 +92,7 @@ async def create_request(
     session.add(request)
     await session.commit()
     await session.refresh(request)
+    await notify_request_created(request, user)
     return request
 
 
