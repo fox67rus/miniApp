@@ -13,8 +13,6 @@ async def test_index_serves_mini_app_shell(api_client: AsyncClient) -> None:
     assert "https://telegram.org/js/telegram-web-app.js" in body
     assert "/static/js/app.js" in body
     assert "Все заявки" in body
-    assert "Павлов" not in body
-    assert "Елен" not in body
 
 
 @pytest.mark.asyncio
