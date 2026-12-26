@@ -2,7 +2,7 @@
 
 Telegram Mini App: калькулятор услуг и кабинет заявок.
 
-Этот репозиторий содержит каркас Mini App: Docker Compose (`postgres`, `api`, `bot`, `caddy`), модели PostgreSQL, миграции Alembic, идемпотентный seed каталога, проверку `initData`, API заявок, бота `aiogram 3` и уведомления.
+Этот репозиторий содержит Mini App: Docker Compose (`postgres`, `api`, `bot`, `caddy`), модели PostgreSQL, миграции Alembic, идемпотентный seed каталога, проверку `initData`, API заявок, бота `aiogram 3`, уведомления и веб-интерфейс калькулятора с кабинетами заявок.
 
 Полный деплой на VPS с HTTPS через Caddy и Let's Encrypt относится к Этапу 5. На Этапе 1 Caddy работает как локальный HTTP-прокси без сертификата.
 
@@ -38,7 +38,9 @@ curl -sS http://127.0.0.1/api/calculator/config
 
 Ожидаемый ответ `/health` при доступной PostgreSQL: `{"status":"ok"}`.
 
-`GET /api/calculator/config` на Этапе 1 публичный и не требует заголовок `X-Telegram-Init-Data`.
+`GET /api/calculator/config` публичный и не требует заголовок `X-Telegram-Init-Data`.
+
+Интерфейс Mini App открывается по адресу `http://127.0.0.1:8000/` или через локальный Caddy `http://127.0.0.1/`. В обычном браузере без Telegram кабинет заявок покажет ошибку авторизации: заголовок `X-Telegram-Init-Data` пустой. Полный сценарий проверяется внутри Telegram.
 
 ## Локальные проверки без Docker
 
@@ -68,5 +70,4 @@ ruff check . && ruff format --check .
 
 ## Что ещё не входит в текущий этап
 
-- фронт Mini App;
 - боевой HTTPS на VPS.
