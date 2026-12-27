@@ -28,6 +28,14 @@ def build_start_keyboard(webapp_url: str) -> InlineKeyboardMarkup:
     return webapp_keyboard(webapp_url, START_BUTTON_TEXT)
 
 
+def build_menu_button(webapp_url: str) -> MenuButtonWebApp:
+    """Return the Mini App menu button used at startup and in /start."""
+    return MenuButtonWebApp(
+        text=MENU_BUTTON_TEXT,
+        web_app=WebAppInfo(url=webapp_url),
+    )
+
+
 @router.message(CommandStart())
 async def handle_start(message: Message) -> None:
     """Send the welcome text and Mini App button."""
@@ -36,21 +44,21 @@ async def handle_start(message: Message) -> None:
     if settings.webapp_url:
         markup = build_start_keyboard(settings.webapp_url)
     await message.answer(START_TEXT, reply_markup=markup)
+    if message.bot is not None:
+        await configure_menu_button(message.bot, chat_id=message.chat.id)
 
 
-async def configure_menu_button(bot: Bot) -> None:
+async def configure_menu_button(bot: Bot, chat_id: int | None = None) -> None:
     """Set the chat menu button when WEBAPP_URL is configured."""
     settings = get_settings()
     if not settings.webapp_url:
         logger.info("WEBAPP_URL is empty; skip setChatMenuButton")
         return
     try:
-        await bot.set_chat_menu_button(
-            menu_button=MenuButtonWebApp(
-                text=MENU_BUTTON_TEXT,
-                web_app=WebAppInfo(url=settings.webapp_url),
-            )
-        )
+        kwargs: dict[str, object] = {"menu_button": build_menu_button(settings.webapp_url)}
+        if chat_id is not None:
+            kwargs["chat_id"] = chat_id
+        await bot.set_chat_menu_button(**kwargs)
     except Exception:
         logger.exception("Failed to set chat menu button")
 
