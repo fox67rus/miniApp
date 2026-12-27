@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 
 @pytest.mark.asyncio
-async def test_calculator_config_returns_appendix_catalog(
+async def test_calculator_config_returns_catalog(
     api_client: AsyncClient,
     db_session: AsyncSession,
 ) -> None:

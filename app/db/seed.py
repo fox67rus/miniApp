@@ -1,4 +1,4 @@
-"""Idempotent catalog seed from Appendix 1 of the approved spec."""
+"""Idempotent catalog seed for service types and options."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ SERVICE_TYPES: list[dict] = [
     },
 ]
 
-# Appendix 1 does not define option descriptions; keep the field empty.
+# Option descriptions are unused in the catalog UI; keep the field empty.
 SERVICE_OPTIONS: list[dict] = [
     {
         "slug": "api-crm-integration",
