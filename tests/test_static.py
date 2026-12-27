@@ -20,6 +20,10 @@ async def test_static_theme_css_is_served(api_client: AsyncClient) -> None:
     css = await api_client.get("/static/css/styles.css")
     assert css.status_code == 200
     assert "--tg-theme-bg-color" in css.text
+    assert "cursor: pointer" in css.text
+    assert "--font-sans" in css.text
+    assert "white-space: nowrap" in css.text
+    assert "align-self: flex-start" in css.text
 
 
 @pytest.mark.asyncio
@@ -28,3 +32,5 @@ async def test_calculator_script_is_served(api_client: AsyncClient) -> None:
     assert js.status_code == 200
     assert "рекомендуем" in js.text
     assert "Math.round(price / 500) * 500" in js.text
+    assert "formatAmount" in js.text
+    assert r"\B(?=(\d{3})+(?!\d))" in js.text

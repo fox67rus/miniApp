@@ -20,6 +20,8 @@
   --badge-cancelled-fg: #9b2c2c;
   --recommend-bg: #e8f1fb;
   --recommend-fg: #155a96;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
 }
 
 html[data-color-scheme="dark"] {
@@ -42,12 +44,25 @@ html[data-color-scheme="dark"] {
 }
 
 html,
+body,
+h1,
+h2,
+h3,
+button,
+input,
+select,
+textarea,
+label {
+  font-family: var(--font-sans);
+}
+
+html,
 body {
   margin: 0;
   min-height: 100%;
   background: var(--tg-theme-bg-color);
   color: var(--tg-theme-text-color);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .app {
@@ -69,11 +84,32 @@ body {
   line-height: 1.2;
 }
 
+h2,
+h3 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
 .tabs {
   display: flex;
   gap: 8px;
   overflow-x: auto;
   margin-bottom: 16px;
+}
+
+button,
+.tab,
+.ghost-btn,
+.primary-btn,
+.filter-btn,
+.card-btn,
+.service,
+.request-row,
+.option,
+.option-check,
+a,
+select {
+  cursor: pointer;
 }
 
 .tab,
@@ -85,7 +121,6 @@ body {
   border-radius: 12px;
   padding: 10px 12px;
   font: inherit;
-  cursor: pointer;
 }
 
 .tab,
@@ -132,14 +167,20 @@ body {
   text-align: left;
 }
 
+.service,
+.request-row {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+}
+
 .service.is-selected,
 .option.is-recommended {
   border-color: var(--tg-theme-button-color);
   box-shadow: inset 0 0 0 1px var(--tg-theme-button-color);
 }
 
-.service-title,
-.option-title {
+.service-title {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -178,12 +219,16 @@ body {
   padding: 2px 8px;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.3;
   white-space: nowrap;
+  height: auto;
 }
 
 .recommend {
   background: var(--recommend-bg);
   color: var(--recommend-fg);
+  align-self: flex-start;
+  flex: 0 0 auto;
 }
 
 .badge-new { background: var(--badge-new-bg); color: var(--badge-new-fg); }
@@ -198,8 +243,47 @@ label {
   font-weight: 600;
 }
 
+label.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.option-check {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--tg-theme-button-color);
+}
+
+.option-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.option-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.option-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.option .muted {
+  margin-top: 4px;
+  font-weight: 400;
+}
+
 textarea,
-input,
+input:not([type="checkbox"]),
 select {
   width: 100%;
   border: 1px solid var(--tg-theme-section-separator-color);

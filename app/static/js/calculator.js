@@ -1,8 +1,15 @@
 export const DISCLAIMER =
   "Расчёт ориентировочный, оплата в приложении не списывается. Точная стоимость и срок фиксируются после короткого брифа.";
 
+export function formatAmount(value) {
+  const number = Math.trunc(Number(value));
+  const sign = number < 0 ? "-" : "";
+  const digits = String(Math.abs(number));
+  return `${sign}${digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}`;
+}
+
 export function formatPrice(value) {
-  return `от ${value} ₽`;
+  return `от ${formatAmount(value)} ₽`;
 }
 
 export function formatDays(minDays, maxDays) {
@@ -106,19 +113,24 @@ export function renderCalculator(root, state, handlers) {
   state.catalog.options.forEach((option) => {
     const label = document.createElement("label");
     label.className = "option";
-    if (isRecommended(option, state.selectedServiceSlug)) {
+    const recommended = isRecommended(option, state.selectedServiceSlug);
+    if (recommended) {
       label.classList.add("is-recommended");
     }
-    const row = document.createElement("div");
-    row.className = "option-title";
-    const left = document.createElement("span");
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
+    checkbox.className = "option-check";
     checkbox.checked = state.selectedOptionSlugs.includes(option.slug);
     checkbox.addEventListener("change", () => handlers.onToggleOption(option.slug));
-    left.append(checkbox, document.createTextNode(` ${option.title}`));
-    row.append(left);
-    if (isRecommended(option, state.selectedServiceSlug)) {
+    const body = document.createElement("div");
+    body.className = "option-body";
+    const row = document.createElement("div");
+    row.className = "option-title";
+    const name = document.createElement("span");
+    name.className = "option-name";
+    name.textContent = option.title;
+    row.append(name);
+    if (recommended) {
       const badge = document.createElement("span");
       badge.className = "recommend";
       badge.textContent = "рекомендуем";
@@ -126,9 +138,12 @@ export function renderCalculator(root, state, handlers) {
     }
     const meta = document.createElement("div");
     meta.className = "muted";
-    const add = option.price_add_rub ? `+${option.price_add_rub} ₽` : "без доплаты";
+    const add = option.price_add_rub
+      ? `+${formatAmount(option.price_add_rub)} ₽`
+      : "без доплаты";
     meta.textContent = `${add} · +${option.days_add_min}–${option.days_add_max} раб. дней`;
-    label.append(row, meta);
+    body.append(row, meta);
+    label.append(checkbox, body);
     options.append(label);
   });
 

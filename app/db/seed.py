@@ -19,9 +19,7 @@ SERVICE_TYPES: list[dict] = [
         "base_price_rub": 12000,
         "base_days_min": 4,
         "base_days_max": 7,
-        "short_description": (
-            "Бот на `aiogram 3` с меню, заявками, уведомлениями и базовой логикой"
-        ),
+        "short_description": ("Бот на aiogram 3 с меню, заявками, уведомлениями и базовой логикой"),
         "sort_order": 1,
         "is_active": True,
     },

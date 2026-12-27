@@ -60,3 +60,18 @@ async def test_seed_is_idempotent_and_updates_existing_row(
     expected_option = next(item for item in SERVICE_OPTIONS if item["slug"] == "urgent-start")
     assert restored_option.price_multiplier == expected_option["price_multiplier"]
     assert restored_option.title == expected_option["title"]
+
+
+def test_seed_catalog_texts_are_plain() -> None:
+    texts: list[str] = []
+    for item in SERVICE_TYPES:
+        texts.extend([item["title"], item["short_description"]])
+    for item in SERVICE_OPTIONS:
+        texts.extend([item["title"], item["description"]])
+    for value in texts:
+        assert "`" not in value
+        assert "**" not in value
+    bot = next(item for item in SERVICE_TYPES if item["slug"] == "telegram-bot")
+    assert bot["short_description"] == (
+        "Бот на aiogram 3 с меню, заявками, уведомлениями и базовой логикой"
+    )
