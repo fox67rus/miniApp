@@ -15,7 +15,14 @@ import {
   renderCalculator,
   selectedOptions,
 } from "./calculator.js";
-import { renderForm, renderMyRequests, renderRequestDetail } from "./requests.js";
+import {
+  DESCRIPTION_MAX_LENGTH,
+  DESCRIPTION_MIN_LENGTH,
+  renderForm,
+  renderMyRequests,
+  renderRequestDetail,
+  showDescriptionError,
+} from "./requests.js";
 import {
   hideMainProgress,
   initTelegram,
@@ -42,7 +49,7 @@ const state = {
   estimate: null,
   profile: null,
   profileError: "",
-  form: { description: "", extraContact: "" },
+  form: { description: "", extraContact: "", descriptionError: "" },
   myRequests: null,
   myRequestsError: "",
   requestDetail: null,
@@ -224,9 +231,16 @@ async function openForm() {
 
 async function submitForm() {
   const description = state.form.description.trim();
-  if (description.length < 10 || description.length > 1500) {
-    showBanner("Описание задачи должно содержать от 10 до 1500 символов.");
+  if (description.length < DESCRIPTION_MIN_LENGTH) {
     hideMainProgress();
+    showBanner("");
+    showDescriptionError(state);
+    return;
+  }
+  if (description.length > DESCRIPTION_MAX_LENGTH) {
+    hideMainProgress();
+    showBanner("");
+    showDescriptionError(state, "Описание задачи должно содержать не больше 1500 символов.");
     return;
   }
   showMainProgress();
@@ -238,7 +252,7 @@ async function submitForm() {
       description,
       extra_contact: state.form.extraContact.trim() || null,
     });
-    state.form = { description: "", extraContact: "" };
+    state.form = { description: "", extraContact: "", descriptionError: "" };
     hideMainProgress();
     await loadMyRequests();
     setScreen("my-requests");

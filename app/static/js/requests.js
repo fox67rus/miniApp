@@ -33,6 +33,41 @@ export function contactLabel(profile) {
   return [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Профиль Telegram";
 }
 
+export const DESCRIPTION_MIN_LENGTH = 10;
+export const DESCRIPTION_MAX_LENGTH = 1500;
+export const DESCRIPTION_ERROR_TEXT = "Опишите задачу — минимум 10 символов";
+
+export function clearDescriptionError(state) {
+  state.form.descriptionError = "";
+  const field = document.getElementById("form-description");
+  const error = document.getElementById("form-description-error");
+  if (field) {
+    field.classList.remove("is-invalid");
+    field.removeAttribute("aria-invalid");
+  }
+  if (error) {
+    error.hidden = true;
+    error.textContent = "";
+  }
+}
+
+export function showDescriptionError(state, message = DESCRIPTION_ERROR_TEXT) {
+  state.form.descriptionError = message;
+  const field = document.getElementById("form-description");
+  const error = document.getElementById("form-description-error");
+  if (error) {
+    error.hidden = false;
+    error.textContent = message;
+  }
+  if (!field) {
+    return;
+  }
+  field.classList.add("is-invalid");
+  field.setAttribute("aria-invalid", "true");
+  field.focus();
+  field.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
 export function renderForm(root, state) {
   const descriptionValue = state.form.description;
   const extraValue = state.form.extraContact;
@@ -60,27 +95,47 @@ export function renderForm(root, state) {
   contact.textContent = `Контакт: ${contactLabel(state.profile)}`;
 
   const descriptionLabel = document.createElement("label");
-  descriptionLabel.textContent = "Описание задачи";
+  descriptionLabel.htmlFor = "form-description";
+  const descriptionCaption = document.createElement("span");
+  descriptionCaption.textContent = "Описание задачи *";
   const description = document.createElement("textarea");
   description.id = "form-description";
-  description.maxLength = 1500;
+  description.maxLength = DESCRIPTION_MAX_LENGTH;
+  description.required = true;
+  description.setAttribute("aria-required", "true");
+  description.setAttribute("aria-describedby", "form-description-error");
   description.value = descriptionValue;
   description.placeholder = "Кратко опишите задачу, от 10 символов";
+  const descriptionError = document.createElement("p");
+  descriptionError.id = "form-description-error";
+  descriptionError.className = "field-error";
+  descriptionError.hidden = !state.form.descriptionError;
+  descriptionError.textContent = state.form.descriptionError || "";
+  if (state.form.descriptionError) {
+    description.classList.add("is-invalid");
+    description.setAttribute("aria-invalid", "true");
+  }
   description.addEventListener("input", () => {
     state.form.description = description.value;
+    if (state.form.descriptionError) {
+      clearDescriptionError(state);
+    }
   });
-  descriptionLabel.append(description);
+  descriptionLabel.append(descriptionCaption, description, descriptionError);
 
   const extraLabel = document.createElement("label");
-  extraLabel.textContent = "Дополнительный контакт (телефон / email / ссылка)";
+  extraLabel.htmlFor = "form-extra-contact";
+  const extraCaption = document.createElement("span");
+  extraCaption.textContent = "Дополнительный контакт (необязательно)";
   const extra = document.createElement("input");
   extra.id = "form-extra-contact";
   extra.maxLength = 200;
   extra.value = extraValue;
+  extra.placeholder = "Телефон, email или ссылка";
   extra.addEventListener("input", () => {
     state.form.extraContact = extra.value;
   });
-  extraLabel.append(extra);
+  extraLabel.append(extraCaption, extra);
 
   root.append(summary, contact, descriptionLabel, extraLabel);
 }

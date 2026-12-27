@@ -299,6 +299,20 @@ textarea {
   resize: vertical;
 }
 
+textarea.is-invalid,
+input.is-invalid {
+  border-color: var(--tg-theme-destructive-text-color);
+  box-shadow: 0 0 0 1px var(--tg-theme-destructive-text-color);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--tg-theme-destructive-text-color);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;

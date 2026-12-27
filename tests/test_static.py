@@ -34,3 +34,20 @@ async def test_calculator_script_is_served(api_client: AsyncClient) -> None:
     assert "Math.round(price / 500) * 500" in js.text
     assert "formatAmount" in js.text
     assert r"\B(?=(\d{3})+(?!\d))" in js.text
+
+
+@pytest.mark.asyncio
+async def test_request_form_marks_required_description(api_client: AsyncClient) -> None:
+    js = await api_client.get("/static/js/requests.js")
+    css = await api_client.get("/static/css/styles.css")
+    app_js = await api_client.get("/static/js/app.js")
+    assert js.status_code == 200
+    assert css.status_code == 200
+    assert app_js.status_code == 200
+    assert "Описание задачи *" in js.text
+    assert "Дополнительный контакт (необязательно)" in js.text
+    assert "Опишите задачу — минимум 10 символов" in js.text
+    assert "showDescriptionError" in js.text
+    assert "scrollIntoView" in js.text
+    assert ".is-invalid" in css.text
+    assert "showDescriptionError" in app_js.text
