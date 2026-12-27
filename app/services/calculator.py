@@ -32,7 +32,7 @@ def round_price_to_500(value: Decimal) -> int:
 
 
 def compute_estimate(service: ServiceType, options: list[ServiceOption]) -> Estimate:
-    """Apply Appendix formula with customer rounding rules."""
+    """Apply the estimate formula with customer rounding rules."""
     price = Decimal(service.base_price_rub)
     days_min = Decimal(service.base_days_min)
     days_max = Decimal(service.base_days_max)

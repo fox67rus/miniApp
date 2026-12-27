@@ -16,6 +16,46 @@ export function formatDays(minDays, maxDays) {
   return `от ${minDays} до ${maxDays} раб. дней`;
 }
 
+function isNeutralMultiplier(value) {
+  return Math.abs(Number(value) - 1) < 1e-9;
+}
+
+export function formatMultiplierPercent(multiplier) {
+  const percent = Math.round((Number(multiplier) - 1) * 10000) / 100;
+  const sign = percent > 0 ? "+" : "−";
+  const absolute = Math.abs(percent);
+  return `${sign}${absolute}%`;
+}
+
+export function formatOptionMeta(option) {
+  const parts = [];
+  const priceAdd = Number(option.price_add_rub) || 0;
+  const priceMultiplier = Number(option.price_multiplier ?? 1);
+  const daysAddMin = Number(option.days_add_min) || 0;
+  const daysAddMax = Number(option.days_add_max) || 0;
+  const daysMultiplier = Number(option.days_multiplier ?? 1);
+  const hasPriceMultiplier = !isNeutralMultiplier(priceMultiplier);
+  const hasDaysMultiplier = !isNeutralMultiplier(daysMultiplier);
+  const hasDaysAdd = daysAddMin !== 0 || daysAddMax !== 0;
+
+  if (priceAdd) {
+    parts.push(`+${formatAmount(priceAdd)} ₽`);
+  } else if (!hasPriceMultiplier) {
+    parts.push("без доплаты");
+  }
+  if (hasPriceMultiplier) {
+    parts.push(`${formatMultiplierPercent(priceMultiplier)} к стоимости`);
+  }
+  if (hasDaysAdd) {
+    parts.push(`+${daysAddMin}–${daysAddMax} раб. дней`);
+  }
+  if (hasDaysMultiplier) {
+    parts.push(`${formatMultiplierPercent(daysMultiplier)} к сроку`);
+  }
+
+  return parts.join(" · ");
+}
+
 export function isRecommended(option, serviceSlug) {
   if (!serviceSlug) {
     return false;
@@ -138,10 +178,7 @@ export function renderCalculator(root, state, handlers) {
     }
     const meta = document.createElement("div");
     meta.className = "muted";
-    const add = option.price_add_rub
-      ? `+${formatAmount(option.price_add_rub)} ₽`
-      : "без доплаты";
-    meta.textContent = `${add} · +${option.days_add_min}–${option.days_add_max} раб. дней`;
+    meta.textContent = formatOptionMeta(option);
     body.append(row, meta);
     label.append(checkbox, body);
     options.append(label);

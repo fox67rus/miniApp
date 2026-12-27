@@ -33,7 +33,11 @@ async def test_calculator_script_is_served(api_client: AsyncClient) -> None:
     assert "рекомендуем" in js.text
     assert "Math.round(price / 500) * 500" in js.text
     assert "formatAmount" in js.text
+    assert "formatOptionMeta" in js.text
+    assert "к стоимости" in js.text
+    assert "к сроку" in js.text
     assert r"\B(?=(\d{3})+(?!\d))" in js.text
+    assert "`${add} · +${option.days_add_min}–${option.days_add_max} раб. дней`" not in js.text
 
 
 @pytest.mark.asyncio
